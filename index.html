@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مساعد الطالب الذكي</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f5fa;
+ color:#202b43;
+}
+header{
+ background:#263c70;
+ color:white;
+ padding:25px 18px;
+ text-align:center;
+ border-radius:0 0 25px 25px;
+}
+header h1{margin:5px}
+main{max-width:650px;margin:22px auto;padding:15px}
+.card{
+ background:white;
+ padding:20px;
+ margin-bottom:17px;
+ border-radius:16px;
+ box-shadow:0 3px 12px #0000000c;
+}
+h2{font-size:19px}
+textarea,input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-size:16px;
+ margin:8px 0;
+ font-family:inherit;
+}
+textarea{height:130px;resize:vertical}
+button{
+ background:#3159a5;
+ color:white;
+ border:0;
+ padding:13px 18px;
+ border-radius:10px;
+ font-size:16px;
+ cursor:pointer;
+}
+button:hover{background:#203f80}
+.note{
+ background:#f0f4ff;
+ padding:12px;
+ border-radius:10px;
+ margin-top:10px;
+ overflow-wrap:anywhere;
+}
+.small{color:#68758b;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>📚 مساعد الطالب الذكي</h1>
+ <p>رفيقك في الدراسة والنجاح</p>
+</header>
+
+<main>
+ <section class="card">
+  <h2>👋 مرحباً بك أيها الطالب</h2>
+  <p>نظّم محاضراتك واحفظ ملاحظاتك في مكان واحد.</p>
+  <p class="small">نسختك الأولى من مساعد الدراسة الذكي.</p>
+ </section>
+
+ <section class="card">
+  <h2>📝 إضافة محاضرة أو ملاحظة</h2>
+  <input id="title" placeholder="عنوان المحاضرة">
+  <textarea id="content" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+  <button onclick="saveNote()">حفظ المحاضرة</button>
+ </section>
+
+ <section class="card">
+  <h2>📖 محاضراتي المحفوظة</h2>
+  <div id="notes"></div>
+ </section>
+</main>
+
+<script>
+function getNotes(){
+ return JSON.parse(localStorage.getItem("studentNotes") || "[]");
+}
+
+function showNotes(){
+ const notes=getNotes();
+ const area=document.getElementById("notes");
+ area.innerHTML="";
+
+ if(notes.length===0){
+  area.innerHTML="<p>لا توجد محاضرات محفوظة بعد.</p>";
+  return;
+ }
+
+ notes.forEach((note,index)=>{
+  const item=document.createElement("div");
+  item.className="note";
+
+  const heading=document.createElement("h3");
+  heading.textContent=note.title;
+
+  const paragraph=document.createElement("p");
+  paragraph.textContent=note.content;
+
+  const remove=document.createElement("button");
+  remove.textContent="حذف";
+  remove.onclick=()=>{
+   const updated=getNotes();
+   updated.splice(index,1);
+   localStorage.setItem("studentNotes",JSON.stringify(updated));
+   showNotes();
+  };
+
+  item.append(heading,paragraph,remove);
+  area.appendChild(item);
+ });
+}
+
+function saveNote(){
+ const title=document.getElementById("title").value.trim();
+ const content=document.getElementById("content").value.trim();
+
+ if(!title || !content){
+  alert("من فضلك اكتب عنوان المحاضرة ومحتواها");
+  return;
+ }
+
+ const notes=getNotes();
+ notes.push({title,content});
+ localStorage.setItem("studentNotes",JSON.stringify(notes));
+
+ document.getElementById("title").value="";
+ document.getElementById("content").value="";
+
+ showNotes();
+ alert("تم حفظ المحاضرة بنجاح!");
+}
+
+showNotes();
+</script>
+
+</body>
+</html>
